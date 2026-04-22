@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Playables SDK -->
+<script>// Playables SDK v1.0.0
+// Game lifecycle bridge: rAF-based game-ready detection + event communication
+(function() {
+  'use strict';
+
+  // Idempotency: skip if already initialized (e.g., server-side injection
+  // followed by client-side inject-javascript via the Bloks webview component).
+  if (window.playablesSDK) return;
+
+  var HANDLER_NAME = 'playablesGameEventHandler';
+  var ANDROID_BRIDGE_NAME = '_MetaPlayablesBridge';
+  var RAF_FRAME_THRESHOLD = 3;
+
+  var gameReadySent = false;
+  var firstInteractionSent = false;
+  var errorSent = false;
+  var frameCount = 0;
+  var originalRAF = window.requestAnimationFrame;
+
+  // --- Transport Layer ---
+
+  function hasIOSBridge() {
+    return !!(window.webkit &&
+              window.webkit.messageHandlers &&
+              window.webkit.messageHandlers[HANDLER_NAME]);
+  }
+
+  function hasAndroidBridge() {
+    return !!(window[ANDROID_BRIDGE_NAME] &&
+              typeof window[ANDROID_BRIDGE_NAME].postEvent === 'function');
+  }
+
+  function isInIframe() {
+    return !!(window.parent && window.parent !== window);
+  }
+
+  function sendEvent(eventName, payload) {
+    var message = {
+      type: eventName,
+      payload: payload || {},
+      timestamp: Date.now()
+    };
+
+    if (hasIOSBridge()) {
+      try {
+        window.webkit.messageHandlers[HANDLER_NAME].postMessage(message);
+      } catch (e) { /* ignore */ }
+      return;
+    }
+
+    if (hasAndroidBridge()) {
+    try {
+      var p = payload || {};
+      p.__secureToken = window.__fbAndroidBridgeAuthToken || '';
+      window[ANDROID_BRIDGE_NAME].postEvent(
+        eventName,
+        JSON.stringify(p)
+      );
+    } catch (e) { /* ignore */ }
+    return;
+  }
+
+    if (isInIframe()) {
+      try {
+        window.parent.postMessage(message, '*');
+      } catch (e) { /* ignore */ }
+      return;
+    }
+  }
+
+  // --- rAF Game-Ready Detection ---
+
+  function onFrame() {
+    if (gameReadySent) return;
+
+    frameCount++;
+    if (frameCount >= RAF_FRAME_THRESHOLD) {
+      gameReadySent = true;
+      sendEvent('game_ready', {
+        frame_count: frameCount,
+        detected_at: Date.now()
+      });
+      return;
+    }
+
+    originalRAF.call(window, onFrame);
+  }
+
+  if (originalRAF) {
+    window.requestAnimationFrame = function(callback) {
+      if (!gameReadySent) {
+        return originalRAF.call(window, function(timestamp) {
+          frameCount++;
+          if (frameCount >= RAF_FRAME_THRESHOLD && !gameReadySent) {
+            gameReadySent = true;
+            sendEvent('game_ready', {
+              frame_count: frameCount,
+              detected_at: Date.now()
+            });
+          }
+          callback(timestamp);
+        });
+      }
+      return originalRAF.call(window, callback);
+    };
+  }
+
+  // --- First User Interaction Detection ---
+
+  function setupFirstInteractionDetection() {
+    var events = ['touchstart', 'mousedown', 'keydown'];
+
+    function onFirstInteraction() {
+      if (firstInteractionSent) return;
+      firstInteractionSent = true;
+      sendEvent('user_interaction_start', null);
+
+      for (var i = 0; i < events.length; i++) {
+        document.removeEventListener(events[i], onFirstInteraction, true);
+      }
+    }
+
+    for (var i = 0; i < events.length; i++) {
+      document.addEventListener(events[i], onFirstInteraction, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFirstInteractionDetection);
+  } else {
+    setupFirstInteractionDetection();
+  }
+
+  // --- Auto Error Capture ---
+
+  window.addEventListener('error', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    sendEvent('error', {
+      message: event.message || 'Unknown error',
+      source: event.filename || '',
+      lineno: event.lineno || 0,
+      colno: event.colno || 0,
+      auto_captured: true
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    var reason = event.reason;
+    sendEvent('error', {
+      message: (reason instanceof Error) ? reason.message : String(reason),
+      type: 'unhandled_promise_rejection',
+      auto_captured: true
+    });
+  });
+
+  // --- Public API ---
+
+  window.playablesSDK = {
+    complete: function(score) {
+      sendEvent('game_ended', {
+        score: score,
+        completed: true
+      });
+    },
+
+    error: function(message) {
+      if (errorSent) return;
+      errorSent = true;
+      sendEvent('error', {
+        message: message || 'Unknown error',
+        auto_captured: false
+      });
+    },
+
+    sendEvent: function(eventName, payload) {
+      if (!eventName || typeof eventName !== 'string') return;
+      sendEvent(eventName, payload);
+    }
+  };
+
+  // Kick off rAF detection in case no game code calls rAF immediately
+  if (originalRAF) {
+    originalRAF.call(window, onFrame);
+  }
+})();</script>
+<script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunil Pal - Trusted Accounting Solutions | Bhopal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    scroll-behavior: smooth;
+  }
+  .font-heading {
+    font-family: 'Poppins', sans-serif;
+  }
+  .gradient-bg {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .card-hover {
+    transition: all 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px -12px rgba(30, 64, 175, 0.25);
+  }
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -4px;
+    left: 0;
+    background-color: #3b82f6;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after {
+    width: 100%;
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-in;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pricing-popular {
+    border: 2px solid #3b82f6;
+    transform: scale(1.05);
+  }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  
+  <!-- Header / Navigation -->
+  <header id="header" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center">
+            <i class="fa-solid fa-calculator text-white text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-heading font-bold text-xl text-gray-900">Sunil Pal</h1>
+            <p class="text-xs text-gray-500">Accounting Services</p>
+          </div>
+        </div>
+        
+        <nav class="hidden lg:flex items-center gap-8">
+          <a href="#home" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">Home</a>
+          <a href="#about" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">About</a>
+          <a href="#services" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">Services</a>
+          <a href="#pricing" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">Pricing</a>
+          <a href="#testimonials" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">Testimonials</a>
+          <a href="#contact" class="nav-link text-sm font-medium text-gray-700 hover:text-blue-600">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+          <a href="https://wa.me/919425993128" target="_blank" class="hidden md:flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>WhatsApp</span>
+          </a>
+          <button id="mobile-menu-btn" class="lg:hidden text-gray-700 focus:outline-none">
+            <i class="fa-solid fa-bars text-2xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-200">
+      <div class="px-4 py-4 space-y-3">
+        <a href="#home" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">Home</a>
+        <a href="#about" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">About</a>
+        <a href="#services" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">Services</a>
+        <a href="#pricing" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">Pricing</a>
+        <a href="#testimonials" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">Testimonials</a>
+        <a href="#contact" class="block py-2 text-gray-700 hover:text-blue-600 font-medium">Contact</a>
+        <a href="https://wa.me/919425993128" target="_blank" class="flex items-center justify-center gap-2 bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-medium">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>Chat on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="gradient-bg pt-32 pb-20 lg:pt-40 lg:pb-32 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+      <div class="absolute bottom-20 right-10 w-96 h-96 bg-blue-300 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="text-white animate-fade-in">
+          <div class="inline-block bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6 border border-white/20">
+            <p class="text-sm font-medium"><i class="fa-solid fa-star text-yellow-400"></i> 10+ Years Experience</p>
+          </div>
+          <h2 class="font-heading text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4">
+            Trusted Accounting Solutions by Sunil Pal
+          </h2>
+          <p class="text-lg text-blue-100 mb-2">विश्वसनीय लेखा समाधान | Expert Financial Services</p>
+          <p class="text-base text-blue-100 mb-8 leading-relaxed">
+            Simplifying taxes, GST, and compliance for businesses and individuals in Bhopal. Get professional accounting support with 100% accuracy and on-time filing.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#contact" class="bg-white text-blue-700 px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-all shadow-lg hover:shadow-xl">
+              Book Free Consultation
+            </a>
+            <a href="tel:9425993128" class="bg-blue-700/50 backdrop-blur-sm border-2 border-white/30 text-white px-8 py-4 rounded-lg font-semibold hover:bg-blue-700/70 transition-all">
+              <i class="fa-solid fa-phone mr-2"></i>9425993128
+            </a>
+          </div>
+          <div class="flex flex-wrap gap-6 mt-10">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-green-400"></i>
+              <span class="text-sm">500+ Happy Clients</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-green-400"></i>
+              <span class="text-sm">100% Compliance</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-green-400"></i>
+              <span class="text-sm">On-Time Filing</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="hidden lg:block">
+          <div class="bg-white/10 backdrop-blur-md p-8 rounded-2xl border border-white/20 shadow-2xl">
+            <h3 class="font-heading text-2xl font-bold text-white mb-6">Quick Enquiry</h3>
+            <form id="hero-form" class="space-y-4">
+              <input type="text" placeholder="Your Name" class="w-full px-4 py-3 rounded-lg bg-white/90 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white" required>
+              <input type="tel" placeholder="Mobile Number" class="w-full px-4 py-3 rounded-lg bg-white/90 text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white" required>
+              <select class="w-full px-4 py-3 rounded-lg bg-white/90 text-gray-800 focus:outline-none focus:ring-2 focus:ring-white" required>
+                <option value="">Select Service</option>
+                <option>GST Filing</option>
+                <option>ITR Filing</option>
+                <option>Bookkeeping</option>
+                <option>TDS</option>
+                <option>Audit Support</option>
+                <option>Company Registration</option>
+              </select>
+              <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-all">
+                Request Callback
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div class="relative">
+          <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-1">
+            <div class="bg-white rounded-2xl p-8">
+              <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+                <i class="fa-solid fa-user-tie text-3xl text-blue-600"></i>
+              </div>
+              <h3 class="font-heading text-3xl font-bold text-gray-900 mb-4">About Sunil Pal</h3>
+              <p class="text-gray-600 mb-4">Sunil Pal के बारे में</p>
+              <div class="space-y-4 text-gray-700">
+                <p>With over 10 years of dedicated experience in accounting, taxation, and financial consulting, Sunil Pal provides comprehensive solutions to startups, SMEs, and individuals across Bhopal.</p>
+                <p>We specialize in making complex financial compliance simple, affordable, and stress-free. Our mission is to help you focus on growing your business while we handle your books, taxes, and regulatory requirements.</p>
+                <p>Trusted by 500+ clients for GST, ITR, TDS, audit support, and business registrations with a track record of 100% on-time compliance.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-4 mt-8">
+                <div class="text-center">
+                  <p class="text-3xl font-bold gradient-text">10+</p>
+                  <p class="text-sm text-gray-600">Years Experience</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-3xl font-bold gradient-text">500+</p>
+                  <p class="text-sm text-gray-600">Clients Served</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-3xl font-bold gradient-text">100%</p>
+                  <p class="text-sm text-gray-600">Compliance</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="space-y-6">
+          <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-blue-600">
+            <h4 class="font-heading font-bold text-xl mb-3 flex items-center gap-3">
+              <i class="fa-solid fa-bullseye text-blue-600"></i>Our Mission
+            </h4>
+            <p class="text-gray-700">To deliver accurate, timely, and affordable accounting services that empower businesses to grow without compliance worries.</p>
+            <p class="text-gray-600 text-sm mt-2">व्यवसायों को अनुपालन चिंताओं के बिना बढ़ने के लिए सशक्त बनाना</p>
+          </div>
+          
+          <div class="bg-gray-50 p-6 rounded-xl border-l-4 border-blue-600">
+            <h4 class="font-heading font-bold text-xl mb-3 flex items-center gap-3">
+              <i class="fa-solid fa-handshake text-blue-600"></i>Our Commitment
+            </h4>
+            <p class="text-gray-700">Transparent pricing, personalized attention, and complete confidentiality for every client. We treat your business like our own.</p>
+          </div>
+
+          <div class="bg-gradient-to-r from-blue-600 to-blue-800 p-6 rounded-xl text-white">
+            <h4 class="font-heading font-bold text-xl mb-4">Business Hours | कार्य समय</h4>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span>Monday - Saturday</span>
+                <span class="font-semibold">10:00 AM - 7:00 PM</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Sunday</span>
+                <span class="font-semibold">Closed</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-white/20">
+                <span>Emergency Support</span>
+                <span class="font-semibold">Available on WhatsApp</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">Our Expertise</span>
+        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-2 mb-4">
+          Services | हमारी सेवाएं
+        </h2>
+        <p class="text-gray-600">Comprehensive accounting and compliance solutions tailored for your business needs</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Service 1 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-file-invoice-dollar text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">GST Filing</h3>
+          <p class="text-gray-600 text-sm mb-4">जीएसटी फाइलिंग</p>
+          <p class="text-gray-700 mb-4">Monthly/Quarterly GST returns, GSTR-1, GSTR-3B, reconciliation, refund claims, and GST registration.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-receipt text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">ITR Filing</h3>
+          <p class="text-gray-600 text-sm mb-4">आयकर रिटर्न फाइलिंग</p>
+          <p class="text-gray-700 mb-4">Income Tax Return filing for individuals, firms, companies. Form ITR-1 to ITR-7 with tax planning support.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-book text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">Bookkeeping</h3>
+          <p class="text-gray-600 text-sm mb-4">बहीखाता प्रबंधन</p>
+          <p class="text-gray-700 mb-4">Complete accounting, ledger maintenance, profit & loss statements, balance sheets, and MIS reports.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-percent text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">TDS Services</h3>
+          <p class="text-gray-600 text-sm mb-4">टीडीएस रिटर्न</p>
+          <p class="text-gray-700 mb-4">TDS/TCS return filing, Form 16/16A generation, quarterly returns, and TDS compliance management.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-magnifying-glass-chart text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">Audit Support</h3>
+          <p class="text-gray-600 text-sm mb-4">ऑडिट सहायता</p>
+          <p class="text-gray-700 mb-4">Tax audit, statutory audit coordination, GST audit, internal audit, and compliance review services.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <!-- Service 6 -->
+        <div class="bg-white p-8 rounded-2xl shadow-sm card-hover border border-gray-100">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-5">
+            <i class="fa-solid fa-building text-2xl text-blue-600"></i>
+          </div>
+          <h3 class="font-heading text-xl font-bold text-gray-900 mb-3">Company Registration</h3>
+          <p class="text-gray-600 text-sm mb-4">कंपनी पंजीकरण</p>
+          <p class="text-gray-700 mb-4">Private Ltd, LLP, Partnership, Proprietorship registration with PAN, TAN, GST, and all licenses.</p>
+          <a href="#contact" class="text-blue-600 font-semibold text-sm hover:text-blue-700 inline-flex items-center gap-2">
+            Learn More <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us Section -->
+  <section id="why-us" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">Why Choose Us</span>
+        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-2 mb-4">
+          हमें क्यों चुनें | Your Financial Partner
+        </h2>
+        <p class="text-gray-600">We combine expertise with personalized service to deliver exceptional results</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
+            <i class="fa-solid fa-award text-2xl text-white"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg mb-3">Expert Guidance</h3>
+          <p class="text-gray-600 text-sm">10+ years of experience in taxation and compliance with deep domain expertise.</p>
+        </div>
+
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
+            <i class="fa-solid fa-clock text-2xl text-white"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg mb-3">On-Time Delivery</h3>
+          <p class="text-gray-600 text-sm">100% on-time filing record. Never miss a due date or face penalties again.</p>
+        </div>
+
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
+            <i class="fa-solid fa-indian-rupee-sign text-2xl text-white"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg mb-3">Affordable Pricing</h3>
+          <p class="text-gray-600 text-sm">Transparent and competitive fees with no hidden charges. Best value in Bhopal.</p>
+        </div>
+
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
+            <i class="fa-solid fa-headset text-2xl text-white"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg mb-3">24/7 Support</h3>
+          <p class="text-gray-600 text-sm">Dedicated WhatsApp support and quick response to all your queries and concerns.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">Pricing Packages</span>
+        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-2 mb-4">
+          मूल्य निर्धारण | Choose Your Plan
+        </h2>
+        <p class="text-gray-600">Flexible packages designed for businesses of all sizes. Custom plans available.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <!-- Basic Plan -->
+        <div class="bg-white rounded-2xl p-8 border border-gray-200 card-hover">
+          <div class="text-center mb-8">
+            <h3 class="font-heading text-2xl font-bold text-gray-900 mb-2">Basic</h3>
+            <p class="text-gray-600 text-sm mb-6">For Individuals & Startups</p>
+            <div class="flex items-baseline justify-center gap-1">
+              <span class="text-4xl font-bold gradient-text">₹2,999</span>
+              <span class="text-gray-500">/year</span>
+            </div>
+          </div>
+          <ul class="space-y-4 mb-8">
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">ITR Filing (up to ₹10L income)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Basic Tax Planning</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Email Support</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Document Storage</span>
+            </li>
+            <li class="flex items-start gap-3 text-gray-400">
+              <i class="fa-solid fa-xmark mt-1"></i>
+              <span>GST Filing</span>
+            </li>
+          </ul>
+          <a href="#contact" class="block w-full text-center bg-gray-100 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-200 transition-all">
+            Get Started
+          </a>
+        </div>
+
+        <!-- Standard Plan -->
+        <div class="bg-white rounded-2xl p-8 shadow-xl pricing-popular card-hover relative">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
+            Most Popular
+          </div>
+          <div class="text-center mb-8">
+            <h3 class="font-heading text-2xl font-bold text-gray-900 mb-2">Standard</h3>
+            <p class="text-gray-600 text-sm mb-6">For Small Businesses</p>
+            <div class="flex items-baseline justify-center gap-1">
+              <span class="text-4xl font-bold gradient-text">₹9,999</span>
+              <span class="text-gray-500">/year</span>
+            </div>
+          </div>
+          <ul class="space-y-4 mb-8">
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">ITR Filing (All Forms)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Monthly GST Filing</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">TDS Returns (4 Quarters)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Bookkeeping Support</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">WhatsApp Priority Support</span>
+            </li>
+          </ul>
+          <a href="#contact" class="block w-full text-center bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-all shadow-lg">
+            Get Started
+          </a>
+        </div>
+
+        <!-- Premium Plan -->
+        <div class="bg-white rounded-2xl p-8 border border-gray-200 card-hover">
+          <div class="text-center mb-8">
+            <h3 class="font-heading text-2xl font-bold text-gray-900 mb-2">Premium</h3>
+            <p class="text-gray-600 text-sm mb-6">For Growing Companies</p>
+            <div class="flex items-baseline justify-center gap-1">
+              <span class="text-4xl font-bold gradient-text">₹24,999</span>
+              <span class="text-gray-500">/year</span>
+            </div>
+          </div>
+          <ul class="space-y-4 mb-8">
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Everything in Standard</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Full Bookkeeping & Accounting</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Audit Support</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Monthly Financial Reports</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-green-500 mt-1"></i>
+              <span class="text-gray-700">Dedicated Account Manager</span>
+            </li>
+          </ul>
+          <a href="#contact" class="block w-full text-center bg-gray-100 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-200 transition-all">
+            Get Started
+          </a>
+        </div>
+      </div>
+      <p class="text-center text-gray-600 text-sm mt-8">* All prices are exclusive of GST. Custom packages available for specific needs.</p>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="testimonials" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">Testimonials</span>
+        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-2 mb-4">
+          ग्राहक प्रशंसापत्र | What Clients Say
+        </h2>
+        <p class="text-gray-600">Trusted by 500+ businesses and individuals across Bhopal</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-gray-50 p-8 rounded-2xl border border-gray-100">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+          </div>
+          <p class="text-gray-700 mb-6 leading-relaxed">
+            "Sunil Pal has been handling our company accounts for 3 years. Extremely professional, always on time with GST and ITR filings. Highly recommended!"
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <span class="font-bold text-blue-600">RK</span>
+            </div>
+            <div>
+              <p class="font-semibold text-gray-900">Rajesh Kumar</p>
+              <p class="text-sm text-gray-600">Retail Business Owner</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-8 rounded-2xl border border-gray-100">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+          </div>
+          <p class="text-gray-700 mb-6 leading-relaxed">
+            "Very helpful during tax audit. Explained everything clearly and saved us from penalties. Best accounting service in Bhopal!"
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <span class="font-bold text-blue-600">PS</span>
+            </div>
+            <div>
+              <p class="font-semibold text-gray-900">Priya Sharma</p>
+              <p class="text-sm text-gray-600">Startup Founder</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-8 rounded-2xl border border-gray-100">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <i class="fa-solid fa-star text-yellow-400"></i>
+          </div>
+          <p class="text-gray-700 mb-6 leading-relaxed">
+            "Affordable pricing and great support. Sunil ji personally handles queries on WhatsApp. My go-to person for all tax matters."
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <span class="font-bold text-blue-600">AM</span>
+            </div>
+            <div>
+              <p class="font-semibold text-gray-900">Amit Mehta</p>
+              <p class="text-sm text-gray-600">Freelance Consultant</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-blue-600 font-semibold text-sm uppercase tracking-wider">Get In Touch</span>
+        <h2 class="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-2 mb-4">
+          संपर्क करें | Contact Us
+        </h2>
+        <p class="text-gray-600">Have questions? Book a free consultation today and let us handle your compliance</p>
+      </div>
+
+      <div class="grid lg:grid-cols-5 gap-8">
+        <div class="lg:col-span-3">
+          <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+            <h3 class="font-heading text-2xl font-bold text-gray-900 mb-6">Send Us a Message</h3>
+            <form id="contact-form" class="space-y-5">
+              <div class="grid md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Name / नाम</label>
+                  <input type="text" id="name" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Your Full Name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Phone / फोन</label>
+                  <input type="tel" id="phone" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="10-digit Mobile">
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email / ईमेल</label>
+                <input type="email" id="email" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="your@email.com">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Message / संदेश</label>
+                <textarea id="message" rows="5" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Tell us about your requirements..."></textarea>
+              </div>
+              <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-lg font-semibold transition-all shadow-lg hover:shadow-xl">
+                Send Message <i class="fa-solid fa-paper-plane ml-2"></i>
+              </button>
+            </form>
+            <div id="form-success" class="hidden mt-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+              <i class="fa-solid fa-circle-check mr-2"></i>Thank you! We'll contact you within 24 hours.
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-8 rounded-2xl text-white shadow-xl">
+            <h3 class="font-heading text-xl font-bold mb-6">Contact Information</h3>
+            <div class="space-y-5">
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div>
+                  <p class="text-sm text-blue-100 mb-1">Mobile</p>
+                  <a href="tel:9425993128" class="font-semibold hover:underline">9425993128</a>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div>
+                  <p class="text-sm text-blue-100 mb-1">Email</p>
+                  <a href="mailto:sunilpal4100@gmail.com" class="font-semibold hover:underline text-sm break-all">sunilpal4100@gmail.com</a>
+                </div>
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div>
+                  <p class="text-sm text-blue-100 mb-1">Address</p>
+                  <p class="font-semibold">Khushipura Chandbad<br>Bhopal 462010</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-white/20">
+              <a href="https://wa.me/919425993128" target="_blank" class="flex items-center justify-center gap-3 bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold transition-all">
+                <i class="fa-brands fa-whatsapp text-xl"></i>
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-gray-100">
+            <h4 class="font-heading font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-clock text-blue-600"></i>Quick Response
+            </h4>
+            <p class="text-gray-600 text-sm mb-4">We typically respond to all enquiries within 2 hours during business hours.</p>
+            <div class="flex items-center gap-2 text-sm text-gray-700">
+              <i class="fa-solid fa-calendar text-blue-600"></i>
+              <span>Mon - Sat: 10:00 AM - 7:00 PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+              <i class="fa-solid fa-calculator text-white"></i>
+            </div>
+            <div>
+              <h3 class="font-heading font-bold text-xl text-white">Sunil Pal</h3>
+              <p class="text-xs text-gray-400">Accounting Services</p>
+            </div>
+          <p class="text-sm text-gray-400 mb-4 leading-relaxed">
+            Trusted accounting solutions for businesses and individuals in Bhopal. Professional GST, ITR, bookkeeping, and compliance services with 10+ years experience.
+          </p>
+          <div class="flex gap-3">
+            <a href="https://wa.me/919425993128" target="_blank" class="w-10 h-10 bg-gray-800 hover:bg-green-500 rounded-lg flex items-center justify-center transition-all">
+              <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="tel:9425993128" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition-all">
+              <i class="fa-solid fa-phone"></i>
+            </a>
+            <a href="mailto:sunilpal4100@gmail.com" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition-all">
+              <i class="fa-solid fa-envelope"></i>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-heading font-bold text-white mb-4">Quick Links</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors">Services</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+            <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-heading font-bold text-white mb-4">Contact Info</h4>
+          <ul class="space-y-3 text-sm">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-phone text-blue-500 mt-1"></i>
+              <span>Mobile: 9425993128</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-envelope text-blue-500 mt-1"></i>
+              <span class="break-all">Email: sunilpal4100@gmail.com</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-location-dot text-blue-500 mt-1"></i>
+              <span>Address: Khushipura Chandbad, Bhopal 462010</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+        <p class="text-gray-400">&copy; 2024 Sunil Pal Accounting Services. All rights reserved.</p>
+        <p class="text-gray-400">Built with ❤️ for businesses in Bhopal</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/919425993128" target="_blank" class="fixed bottom-6 right-6 w-14 h-14 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-110 z-40">
+    <i class="fa-brands fa-whatsapp text-3xl text-white"></i>
+  </a>
+
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('#mobile-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Header shadow on scroll
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 10) {
+        header.classList.add('shadow-md');
+      } else {
+        header.classList.remove('shadow-md');
+      }
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          const headerOffset = 80;
+          const elementPosition = target.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Contact Form Handler
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('form-success').classList.remove('hidden');
+      this.reset();
+      setTimeout(() => {
+        document.getElementById('form-success').classList.add('hidden');
+      }, 5000);
+    });
+
+    // Hero Form Handler
+    document.getElementById('hero-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Thank you! We will call you shortly to discuss your requirements.');
+      this.reset();
+    });
+  </script>
+</body>
+</html>
